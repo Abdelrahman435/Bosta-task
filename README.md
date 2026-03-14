@@ -138,7 +138,7 @@ erDiagram
 3. `npm install`
 4. Set env vars:
    - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-   - `BASIC_AUTH_USER`, `BASIC_AUTH_PASS`
+   - `BASIC_AUTH_USER`, `BASIC_AUTH_PASS` (for local, you can use `admin` / `password`)
 5. `npm run db:init` (or run SQL script manually)
 6. `npm run dev` (development) or `npm start` (production)
 
