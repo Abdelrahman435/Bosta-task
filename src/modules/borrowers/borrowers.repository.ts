@@ -1,22 +1,15 @@
 ﻿import { pool } from "../../config/db";
+import { CreateBorrowerDTO, UpdateBorrowerDTO } from "./borrowers.schema";
 
-export const create = async (data: any) => {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await client.query(
-      `INSERT INTO borrowers (name, email, registered_date)
-        VALUES ($1, $2, NOW()) RETURNING *`,
-      [data.name, data.email],
-    );
-    await client.query("COMMIT");
-    return result.rows[0];
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+export const create = async (data: CreateBorrowerDTO) => {
+  const result = await pool.query(
+    `INSERT INTO borrowers (name, email, registered_date)
+     VALUES ($1, $2, NOW())
+     RETURNING *`,
+    [data.name, data.email]
+  );
+
+  return result.rows[0];
 };
 
 export const findAll = async () => {
@@ -31,51 +24,32 @@ export const findById = async (id: number) => {
   return result.rows[0];
 };
 
-export const update = async (id: number, data: any) => {
-  const updates: string[] = [];
-  const values: any[] = [];
-  let idx = 1;
+export const update = async (id: number, data: UpdateBorrowerDTO) => {
+  const fields = Object.keys(data);
 
-  for (const key of ["name", "email"]) {
-    if (data[key] !== undefined) {
-      updates.push(`${key} = $${idx}`);
-      values.push(data[key]);
-      idx += 1;
-    }
-  }
+  if (!fields.length) return findById(id);
 
-  if (!updates.length) return findById(id);
+  const setClause = fields
+    .map((field, i) => `${field} = $${i + 1}`)
+    .join(", ");
 
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const query = `UPDATE borrowers SET ${updates.join(", ")} WHERE id = $${idx} RETURNING *`;
-    values.push(id);
-    const result = await client.query(query, values);
-    await client.query("COMMIT");
-    return result.rows[0];
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  const values = Object.values(data);
+
+  const result = await pool.query(
+    `UPDATE borrowers
+     SET ${setClause}
+     WHERE id = $${fields.length + 1}
+     RETURNING *`,
+    [...values, id]
+  );
+
+  return result.rows[0];
 };
 
 export const remove = async (id: number) => {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await client.query(
-      `DELETE FROM borrowers WHERE id = $1 RETURNING *`,
-      [id],
-    );
-    await client.query("COMMIT");
-    return result.rows[0];
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  const result = await pool.query(
+    `DELETE FROM borrowers WHERE id = $1 RETURNING *`,
+    [id]
+  );
+  return result.rows[0];
 };

@@ -12,7 +12,6 @@ const router = Router();
 // Books endpoints
 // POST / - create a book
 // GET / - list all books
-// GET /search - search by title/author/category
 // GET /:id - get book by id
 // PATCH /:id - update book fields
 // DELETE /:id - delete book by id

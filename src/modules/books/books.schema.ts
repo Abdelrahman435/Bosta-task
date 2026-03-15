@@ -8,13 +8,7 @@ export const createBookSchema = z.object({
   shelf_location: z.string().min(1),
 });
 
-export const updateBookSchema = z.object({
-  title: z.string().min(1).optional(),
-  author: z.string().min(1).optional(),
-  isbn: z.string().min(1).optional(),
-  quantity: z.coerce.number().int().positive().optional(),
-  shelf_location: z.string().min(1).optional(),
-});
+export const updateBookSchema = createBookSchema.partial();
 
 export const searchBooksSchema = z.object({
   q: z.string().min(1),

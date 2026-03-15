@@ -1,35 +1,31 @@
 ﻿import { Request, Response } from "express";
-import * as borrowerService from "./borrowers.service";
+import * as service from "./borrowers.service";
+import { asyncHandler } from "../../utils/asyncHandler";
 
-export const createBorrower = async (req: Request, res: Response) => {
-  const borrower = await borrowerService.createBorrower(req.body);
+export const createBorrower = asyncHandler(async (req: Request, res: Response) => {
+  const borrower = await service.createBorrower(req.body);
   res.status(201).json(borrower);
-};
+});
 
-export const getBorrowers = async (req: Request, res: Response) => {
-  const borrowers = await borrowerService.getBorrowers();
+export const getBorrowers = asyncHandler(async (_req: Request, res: Response) => {
+  const borrowers = await service.getBorrowers();
   res.json(borrowers);
-};
+});
 
-export const getBorrowerById = async (req: Request, res: Response) => {
+export const getBorrowerById = asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const borrower = await borrowerService.getBorrower(id);
-  if (!borrower) return res.status(404).json({ message: "Borrower not found" });
+  const borrower = await service.getBorrower(id);
   res.json(borrower);
-};
+});
 
-export const updateBorrower = async (req: Request, res: Response) => {
+export const updateBorrower = asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const existing = await borrowerService.getBorrower(id);
-  if (!existing) return res.status(404).json({ message: "Borrower not found" });
-
-  const updated = await borrowerService.updateBorrower(id, req.body);
+  const updated = await service.updateBorrower(id, req.body);
   res.json(updated);
-};
+});
 
-export const deleteBorrower = async (req: Request, res: Response) => {
+export const deleteBorrower = asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const removed = await borrowerService.deleteBorrower(id);
-  if (!removed) return res.status(404).json({ message: "Borrower not found" });
+  await service.deleteBorrower(id);
   res.json({ message: "Borrower deleted" });
-};
+});

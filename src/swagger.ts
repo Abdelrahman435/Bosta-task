@@ -25,9 +25,8 @@ export const swaggerDefinition: OpenAPIV3.Document = {
           id: { type: "integer", example: 1 },
           title: { type: "string", example: "1984" },
           author: { type: "string", example: "George Orwell" },
-          category: { type: "string", example: "Dystopian" },
+          shelf_location: { type: "string", example: "A1" },
           quantity: { type: "integer", example: 3 },
-          available_quantity: { type: "integer", example: 2 },
           isbn: { type: "string", example: "9780143128540" },
           created_at: { type: "string", format: "date-time" },
           updated_at: { type: "string", format: "date-time" },
@@ -39,7 +38,6 @@ export const swaggerDefinition: OpenAPIV3.Document = {
           id: { type: "integer", example: 1 },
           name: { type: "string", example: "Jane Doe" },
           email: { type: "string", example: "jane@example.com" },
-          membership_date: { type: "string", format: "date" },
           created_at: { type: "string", format: "date-time" },
           updated_at: { type: "string", format: "date-time" },
         },
@@ -50,22 +48,16 @@ export const swaggerDefinition: OpenAPIV3.Document = {
           id: { type: "integer", example: 1 },
           borrower_id: { type: "integer", example: 1 },
           book_id: { type: "integer", example: 1 },
-          checkout_date: { type: "string", format: "date-time" },
           due_date: { type: "string", format: "date-time" },
-          returned_date: {
-            type: "string",
-            format: "date-time",
-            nullable: true,
-          },
         },
       },
       BookCreate: {
         type: "object",
-        required: ["title", "author", "category", "quantity"],
+        required: ["title", "author", "shelf_location", "quantity"],
         properties: {
           title: { type: "string" },
           author: { type: "string" },
-          category: { type: "string" },
+          shelf_location: { type: "string" },
           quantity: { type: "integer" },
         },
       },
@@ -74,7 +66,7 @@ export const swaggerDefinition: OpenAPIV3.Document = {
         properties: {
           title: { type: "string" },
           author: { type: "string" },
-          category: { type: "string" },
+          shelf_location: { type: "string" },
           quantity: { type: "integer" },
           isbn: { type: "string" },
         },
@@ -85,7 +77,6 @@ export const swaggerDefinition: OpenAPIV3.Document = {
         properties: {
           name: { type: "string" },
           email: { type: "string" },
-          membership_date: { type: "string", format: "date" },
         },
       },
       BorrowerUpdate: {
@@ -93,7 +84,6 @@ export const swaggerDefinition: OpenAPIV3.Document = {
         properties: {
           name: { type: "string" },
           email: { type: "string" },
-          membership_date: { type: "string", format: "date" },
         },
       },
       CheckoutRequest: {
@@ -164,6 +154,13 @@ export const swaggerDefinition: OpenAPIV3.Document = {
         parameters: [
           {
             name: "q",
+            in: "query",
+            required: true,
+            schema: { type: "string" },
+            description: "Search keyword",
+          },
+          {
+            name: "by",
             in: "query",
             required: true,
             schema: { type: "string" },
